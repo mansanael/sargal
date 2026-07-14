@@ -1,0 +1,34 @@
+{% extends "tontine/base.html" %}
+{% block title %}Accueil{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Mes cercles de tontine</h1>
+        <p class="text-muted mb-0">Suivez les cotisations et les tours de versement de chaque groupe.</p>
+    </div>
+    <a href="{% url 'cercle_creer' %}" class="btn btn-warning fw-semibold">+ Nouveau cercle</a>
+</div>
+
+<div class="row g-4">
+    {% for cercle in cercles %}
+    <div class="col-md-4">
+        <div class="card card-cercle h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ cercle.nom }}</h5>
+                <p class="card-text text-muted small">{{ cercle.description|default:"—" }}</p>
+                <p class="mb-1"><strong>{{ cercle.montant_cotisation }}</strong> FCFA / {{ cercle.get_frequence_display|lower }}</p>
+                <p class="mb-1">{{ cercle.nb_membres }} membre{{ cercle.nb_membres|pluralize }} · Cycle n°{{ cercle.cycle_actuel }}</p>
+                <a href="{% url 'cercle_detail' cercle.pk %}" class="btn btn-outline-dark btn-sm mt-2">Ouvrir →</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-secondary">
+            Aucun cercle pour l'instant. Lancez <code>python manage.py seed_demo</code> pour charger
+            des données de démonstration, ou créez-en un nouveau ci-dessus.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

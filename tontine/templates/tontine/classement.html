@@ -1,0 +1,19 @@
+{% extends "tontine/base.html" %}
+{% block title %}Classement{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">🏆 Classement de régularité</h1>
+<table class="table">
+    <thead><tr><th>Rang</th><th>Membre</th><th>Cercle</th><th>Badge</th><th>Série de paiements</th></tr></thead>
+    <tbody>
+    {% for membre in membres %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ membre.avatar }} {{ membre.nom_complet }}</td>
+            <td>{{ membre.cercle.nom }}</td>
+            <td>{{ membre.badge }}</td>
+            <td>{{ membre.serie_actuelle }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

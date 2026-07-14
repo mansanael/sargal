@@ -1,0 +1,13 @@
+{% extends "tontine/base.html" %}
+{% block title %}Nouveau cercle{% endblock %}
+{% block content %}
+<h1 class="h4 mb-4">Créer un nouveau cercle de tontine</h1>
+<form method="post" class="card p-4" style="max-width: 500px;">
+    {% csrf_token %}
+    <div class="mb-3">{{ form.nom.label_tag }} {{ form.nom }}</div>
+    <div class="mb-3">{{ form.description.label_tag }} {{ form.description }}</div>
+    <div class="mb-3">{{ form.montant_cotisation.label_tag }} {{ form.montant_cotisation }}</div>
+    <div class="mb-3">{{ form.frequence.label_tag }} {{ form.frequence }}</div>
+    <button class="btn btn-warning fw-semibold">Créer le cercle</button>
+</form>
+{% endblock %}

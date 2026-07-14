@@ -1,0 +1,82 @@
+{% extends "tontine/base.html" %}
+{% load tontine_extras %}
+{% block title %}{{ cercle.nom }}{% endblock %}
+{% block content %}
+<a href="{% url 'home' %}" class="text-decoration-none">&larr; Tous les cercles</a>
+
+<div class="d-flex justify-content-between align-items-start mt-2 mb-4 flex-wrap gap-3">
+    <div>
+        <h1 class="h3 mb-1">{{ cercle.nom }}</h1>
+        <p class="text-muted mb-0">{{ cercle.description }}</p>
+    </div>
+    <form method="post" action="{% url 'cloturer_cycle' cercle.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-dark">Clôturer le cycle {{ cercle.cycle_actuel }} &rarr;</button>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-center p-3"><div class="text-muted small">Cycle en cours</div><div class="h4 mb-0">#{{ cercle.cycle_actuel }}</div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3"><div class="text-muted small">Collecté</div><div class="h4 mb-0">{{ cercle.total_collecte_cycle }} / {{ cercle.objectif_cycle }} FCFA</div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3"><div class="text-muted small">Membres</div><div class="h4 mb-0">{{ cercle.nb_membres }}</div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3 bg-warning bg-opacity-25">
+            <div class="text-muted small">Bénéficiaire du cycle</div>
+            <div class="h5 mb-0">{% if beneficiaire %}{{ beneficiaire.avatar }} {{ beneficiaire.nom_complet }}{% else %}—{% endif %}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Membres &amp; cotisations du cycle {{ cercle.cycle_actuel }}</h2>
+        <table class="table align-middle">
+            <thead><tr><th>#</th><th>Membre</th><th>Badge</th><th>Statut</th><th></th></tr></thead>
+            <tbody>
+            {% for membre in membres %}
+                <tr>
+                    <td>{{ membre.ordre_tour }}</td>
+                    <td>{{ membre.avatar }} {{ membre.nom_complet }}</td>
+                    <td><span class="badge bg-light text-dark badge-serie">{{ membre.badge }}</span></td>
+                    <td>
+                        {% with cot=cotisations|get_item:membre.id %}
+                            {% if cot and cot.statut == "payee" %}
+                                <span class="badge bg-success">Payée le {{ cot.date_paiement }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary">En attente</span>
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+                    <td class="text-end">
+                        <form method="post" action="{% url 'marquer_paye' cercle.pk membre.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-success">Marquer payée</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Ajouter un membre</h2>
+        <form method="post" action="{% url 'membre_ajouter' cercle.pk %}" class="row g-2">
+            {% csrf_token %}
+            <div class="col-md-4">{{ membre_form.nom_complet }}</div>
+            <div class="col-md-3">{{ membre_form.telephone }}</div>
+            <div class="col-md-2">{{ membre_form.ordre_tour }}</div>
+            <div class="col-md-1">{{ membre_form.avatar }}</div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">Ajouter</button></div>
+        </form>
+    </div>
+</div>
+{% endblock %}
